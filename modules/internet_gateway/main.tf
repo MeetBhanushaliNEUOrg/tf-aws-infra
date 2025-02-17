@@ -2,7 +2,7 @@ resource "aws_internet_gateway" "main" {
   vpc_id = var.vpc_id
 
   tags = {
-    Name = "${var.environment}-igw"
+    Name        = "${var.environment}-igw"
     Environment = var.environment
   }
 }
