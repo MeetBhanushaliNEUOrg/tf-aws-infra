@@ -50,3 +50,32 @@ variable "instance_type" {
   type        = string
   default     = "t2.micro"
 }
+
+variable "db_port" {
+  description = "Database port"
+  type        = number
+  default     = 5432
+}
+
+# RDS Variables
+variable "db_identifier" {
+  description = "Identifier for the RDS instance"
+  type        = string
+  default     = "csye6225"
+}
+
+variable "db_name" {
+  description = "Name of the database"
+  type        = string
+}
+
+variable "db_username" {
+  description = "Master username for the database"
+  type        = string
+}
+
+variable "db_password" {
+  description = "Master password for the database"
+  type        = string
+  sensitive   = true
+}
