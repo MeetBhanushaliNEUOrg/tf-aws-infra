@@ -80,3 +80,9 @@ module "ec2" {
 
   depends_on = [module.security_group]
 }
+
+module "cloudwatch" {
+  source = "./modules/cloudwatch"
+
+  environment = var.environment
+}
