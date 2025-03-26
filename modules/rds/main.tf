@@ -75,6 +75,61 @@ resource "aws_db_instance_role_association" "rds_role_association" {
 locals {
   user_data = <<-EOF
 #!/bin/bash
+# Create CloudWatch agent configuration
+cat > /opt/aws/amazon-cloudwatch-agent/etc/amazon-cloudwatch-agent.json << 'CWAGENTCONFIG'
+{
+  "agent": {
+    "metrics_collection_interval": 60,
+    "run_as_user": "csye6225"
+  },
+  "logs": {
+    "logs_collected": {
+      "files": {
+        "collect_list": [
+          {
+            "file_path": "/var/log/webapp/application.log",
+            "log_group_name": "${var.environment}-application-logs",
+            "log_stream_name": "{instance_id}-application",
+            "timezone": "UTC"
+          },
+          {
+            "file_path": "/var/log/webapp/error.log",
+            "log_group_name": "${var.environment}-error-logs",
+            "log_stream_name": "{instance_id}-error",
+            "timezone": "UTC"
+          }
+        ]
+      }
+    }
+  },
+  "metrics": {
+    "namespace": "WebAppMetrics",
+    "metrics_collected": {
+      "statsd": {
+        "service_address": ":8125",
+        "metrics_collection_interval": 60,
+        "metrics_aggregation_interval": 60
+      },
+      "cpu": {
+        "resources": ["*"],
+        "measurement": ["cpu_usage_idle", "cpu_usage_user", "cpu_usage_system"],
+        "totalcpu": true
+      },
+      "mem": {
+        "measurement": ["mem_used_percent"]
+      },
+      "disk": {
+        "resources": ["/"],
+        "measurement": ["used_percent", "inodes_free"]
+      },
+      "netstat": {
+        "measurement": ["tcp_established", "tcp_time_wait"]
+      }
+    }
+  }
+}
+CWAGENTCONFIG
+
 echo "Setting up environment variables for the application"
 
 # Ensure directory exists
@@ -95,6 +150,14 @@ ENVFILE
 # Set permissions
 chmod 600 /opt/csye6225/webapp/.env
 chown csye6225:csye6225 /opt/csye6225/webapp/.env
+
+# Ensure log directory exists
+mkdir -p /var/log/webapp
+chown -R csye6225:csye6225 /var/log/webapp
+
+# Start/restart the CloudWatch agent
+systemctl enable amazon-cloudwatch-agent
+systemctl restart amazon-cloudwatch-agent
 
 # Restart application service
 systemctl restart csye6225.service
