@@ -25,7 +25,7 @@ variable "environment" {
 variable "application_port" {
   description = "Application Port"
   type        = string
-  default     = "8080"
+  default     = "8000"
 }
 
 variable "public_subnet_cidrs" {
@@ -78,4 +78,14 @@ variable "db_password" {
   description = "Master password for the database"
   type        = string
   sensitive   = true
+}
+
+variable "key_name" {
+  description = "The key name to use for the instances"
+  type        = string
+}
+
+variable "hosted_zone_id" {
+  description = "The ID of the hosted zone for the subdomain"
+  type        = string
 }
