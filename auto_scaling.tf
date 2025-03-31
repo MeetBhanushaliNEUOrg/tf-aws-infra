@@ -57,8 +57,8 @@ resource "aws_cloudwatch_metric_alarm" "cpu_high" {
   namespace           = "AWS/EC2"
   period              = 60
   statistic           = "Average"
-  threshold           = 10
-  alarm_description   = "Scale up if CPU utilization is above 10% for 2 consecutive periods"
+  threshold           = 7
+  alarm_description   = "Scale up if CPU utilization is above 7% for 2 consecutive periods"
   alarm_actions       = [aws_autoscaling_policy.scale_up.arn]
 
   dimensions = {
@@ -75,8 +75,8 @@ resource "aws_cloudwatch_metric_alarm" "cpu_low" {
   namespace           = "AWS/EC2"
   period              = 60
   statistic           = "Average"
-  threshold           = 7
-  alarm_description   = "Scale down if CPU utilization is below 7% for 2 consecutive periods"
+  threshold           = 5
+  alarm_description   = "Scale down if CPU utilization is below 5% for 2 consecutive periods"
   alarm_actions       = [aws_autoscaling_policy.scale_down.arn]
 
   dimensions = {
