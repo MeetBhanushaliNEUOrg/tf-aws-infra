@@ -67,22 +67,20 @@ module "rds" {
   ec2_s3_access_role   = module.iam.ec2_s3_access_role
 }
 
-module "ec2" {
-  source = "./modules/ec2"
+module "cloudwatch" {
+  source = "./modules/cloudwatch"
 
-  public_subnet_id     = module.subnets.public_subnet_ids[0]
+  environment = var.environment
+}
+
+module "launch_template" {
+  source = "./modules/launch_template"
+
   security_group_id    = module.security_group.security_group_id
   custom_ami_id        = var.custom_ami_id
   environment          = var.environment
   instance_type        = var.instance_type
   iam_instance_profile = module.iam.ec2_instance_profile_name
   local_user_data      = module.rds.local_user_data
-
-  depends_on = [module.security_group]
-}
-
-module "cloudwatch" {
-  source = "./modules/cloudwatch"
-
-  environment = var.environment
+  key_name             = var.key_name
 }
