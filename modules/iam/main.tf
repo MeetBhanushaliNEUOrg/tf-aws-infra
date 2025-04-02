@@ -87,48 +87,10 @@ resource "aws_iam_policy" "rds_access_policy" {
   })
 }
 
-# Policy for IAM operations
-resource "aws_iam_policy" "iam_access_policy" {
-  name        = "${var.environment}-iam-access-policy"
-  description = "Allow IAM operations"
-
-  policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [
-      {
-        Action = [
-          "iam:CreateRole",
-          "iam:PutRolePolicy",
-          "iam:CreatePolicy",
-          "iam:AttachRolePolicy",
-          "iam:PassRole",
-          "iam:CreateInstanceProfile",
-          "iam:AddRoleToInstanceProfile",
-          "iam:GetRole",
-          "iam:ListRoles",
-          "iam:DeleteRole",
-          "iam:DetachRolePolicy",
-          "iam:DeletePolicy",
-          "iam:RemoveRoleFromInstanceProfile",
-          "iam:DeleteInstanceProfile"
-        ]
-        Effect   = "Allow"
-        Resource = "*"
-      }
-    ]
-  })
-}
-
 # Attach the RDS policy to the role
 resource "aws_iam_role_policy_attachment" "rds_access_attachment" {
   role       = aws_iam_role.ec2_s3_access_role.name
   policy_arn = aws_iam_policy.rds_access_policy.arn
-}
-
-# Attach the IAM policy to the role
-resource "aws_iam_role_policy_attachment" "iam_access_attachment" {
-  role       = aws_iam_role.ec2_s3_access_role.name
-  policy_arn = aws_iam_policy.iam_access_policy.arn
 }
 
 # Attach the policy to the role
