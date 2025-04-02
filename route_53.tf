@@ -1,6 +1,6 @@
 locals {
   domain_name = "meetb.me"
-  subdomain   = var.environment
+  subdomain   = "${var.aws_profile}.${local.domain_name}"
 }
 
 # Create A record for the subdomain pointing to the load balancer
