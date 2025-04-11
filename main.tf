@@ -34,13 +34,18 @@ module "s3_bucket" {
   source = "./modules/s3"
 
   environment = var.environment
+  kms_key_id  = aws_kms_key.s3_kms_key_id.arn
 }
 
 module "iam" {
   source = "./modules/iam"
 
-  environment = var.environment
-  s3_bucket   = module.s3_bucket
+  environment        = var.environment
+  s3_bucket          = module.s3_bucket
+  ec2_kms_key_id     = aws_kms_key.ec2_kms_key_id.arn
+  s3_kms_key_id      = aws_kms_key.s3_kms_key_id.arn
+  rds_kms_key_id     = aws_kms_key.rds_kms_key_id.arn
+  secrets_kms_key_id = aws_kms_key.secrets_kms_key_id.arn
 }
 
 module "db_security_group" {
@@ -61,10 +66,12 @@ module "rds" {
   db_identifier        = var.db_identifier
   db_name              = var.db_name
   db_username          = var.db_username
-  db_password          = var.db_password
+  db_password          = random_password.db_password.result
   application_port     = var.application_port
   s3_bucket            = module.s3_bucket.bucket_name
   ec2_s3_access_role   = module.iam.ec2_s3_access_role
+  kms_key_id           = aws_kms_key.rds_kms_key_id.arn
+  aws_region           = var.aws_region
 }
 
 module "cloudwatch" {
@@ -83,4 +90,5 @@ module "launch_template" {
   iam_instance_profile = module.iam.ec2_instance_profile_name
   local_user_data      = module.rds.local_user_data
   key_name             = var.key_name
+  kms_key_id           = aws_kms_key.ec2_kms_key_id.arn
 }

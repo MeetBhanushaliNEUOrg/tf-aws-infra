@@ -42,3 +42,10 @@ variable "db_password" {}
 variable "application_port" {}
 variable "s3_bucket" {}
 variable "ec2_s3_access_role" {}
+variable "kms_key_id" {}
+
+variable "aws_region" {
+  description = "AWS region where resources are deployed"
+  type        = string
+  default     = "us-east-1"
+}

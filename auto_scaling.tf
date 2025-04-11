@@ -1,9 +1,9 @@
 
 resource "aws_autoscaling_group" "app_asg" {
   name                = "csye6225_asg"
-  min_size            = 3
+  min_size            = 1
   max_size            = 5
-  desired_capacity    = 3
+  desired_capacity    = 1
   default_cooldown    = 60
   vpc_zone_identifier = module.subnets.public_subnet_ids
 
