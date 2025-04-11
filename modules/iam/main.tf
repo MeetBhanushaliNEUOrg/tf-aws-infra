@@ -87,6 +87,41 @@ resource "aws_iam_policy" "rds_access_policy" {
   })
 }
 
+# Policy for Secrets Manager access
+resource "aws_iam_policy" "secrets_manager_policy" {
+  name        = "${var.environment}-secrets-manager-policy"
+  description = "Allow access to Secrets Manager for database and email credentials"
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Action = [
+          "secretsmanager:GetSecretValue",
+          "secretsmanager:DescribeSecret"
+        ]
+        Effect = "Allow"
+        Resource = [
+          "arn:aws:secretsmanager:*:*:secret:${var.environment}-db-credentials-*",
+        ]
+      },
+      {
+        Action = [
+          "kms:Decrypt"
+        ]
+        Effect   = "Allow"
+        Resource = "*"
+      }
+    ]
+  })
+}
+
+# Attach the Secrets Manager policy to the role
+resource "aws_iam_role_policy_attachment" "secrets_manager_attachment" {
+  role       = aws_iam_role.ec2_s3_access_role.name
+  policy_arn = aws_iam_policy.secrets_manager_policy.arn
+}
+
 # Attach the RDS policy to the role
 resource "aws_iam_role_policy_attachment" "rds_access_attachment" {
   role       = aws_iam_role.ec2_s3_access_role.name
@@ -149,4 +184,36 @@ resource "aws_iam_policy" "cloudwatch_policy" {
 resource "aws_iam_role_policy_attachment" "cloudwatch_policy_attachment" {
   role       = aws_iam_role.ec2_s3_access_role.name
   policy_arn = aws_iam_policy.cloudwatch_policy.arn
+}
+
+resource "aws_iam_policy" "kms_access_policy" {
+  name        = "${var.environment}-kms-access-policy"
+  description = "Allow access to KMS keys for encryption/decryption"
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Action = [
+          "kms:Encrypt",
+          "kms:Decrypt",
+          "kms:ReEncrypt*",
+          "kms:GenerateDataKey*",
+          "kms:DescribeKey"
+        ]
+        Effect = "Allow"
+        Resource = [
+          var.ec2_kms_key_id,
+          var.rds_kms_key_id,
+          var.s3_kms_key_id,
+          var.secrets_kms_key_id
+        ]
+      }
+    ]
+  })
+}
+
+resource "aws_iam_role_policy_attachment" "kms_access_attachment" {
+  role       = aws_iam_role.ec2_s3_access_role.name
+  policy_arn = aws_iam_policy.kms_access_policy.arn
 }
