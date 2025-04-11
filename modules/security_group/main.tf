@@ -3,14 +3,6 @@ resource "aws_security_group" "main" {
   description = "Security group for web application instances"
   vpc_id      = var.vpc_id
 
-  # SSH access
-  ingress {
-    from_port   = 22
-    to_port     = 22
-    protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
-    description = "SSH ingress"
-  }
 
   # HTTP access
   ingress {
@@ -95,15 +87,6 @@ resource "aws_security_group" "application" {
   name        = "${var.environment}-application-sg"
   description = "Security group for web applications"
   vpc_id      = var.vpc_id
-
-  # SSH access
-  ingress {
-    from_port   = 22
-    to_port     = 22
-    protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
-    description = "SSH access"
-  }
 
   # Application port access from load balancer only
   ingress {
