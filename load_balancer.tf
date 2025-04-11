@@ -38,14 +38,22 @@ resource "aws_lb" "app_load_balancer" {
   }
 }
 
-# Create HTTP Listener
-resource "aws_lb_listener" "http_listener" {
+# Create HTTPS Listener
+resource "aws_lb_listener" "https_listener" {
   load_balancer_arn = aws_lb.app_load_balancer.arn
-  port              = 80
-  protocol          = "HTTP"
+  port              = 443
+  protocol          = "HTTPS"
+  ssl_policy        = "ELBSecurityPolicy-TLS13-1-2-2021-06"
+  certificate_arn = var.acm_certificate_arn != "" ? var.acm_certificate_arn : (
+    var.environment == "dev" ? aws_acm_certificate.cert[0].arn : null
+  )
 
   default_action {
     type             = "forward"
     target_group_arn = aws_lb_target_group.app_target_group.arn
   }
+
+  depends_on = [
+    aws_acm_certificate_validation.cert
+  ]
 }
