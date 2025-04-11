@@ -51,6 +51,7 @@ resource "aws_db_instance" "rds_instance" {
   db_subnet_group_name     = aws_db_subnet_group.rds_subnet_group.name
   apply_immediately        = true
   storage_encrypted        = true
+  kms_key_id               = var.kms_key_id
 
   # Associate the IAM role with RDS
   iam_database_authentication_enabled = true
@@ -135,8 +136,36 @@ echo "Setting up environment variables for the application"
 # Ensure directory exists
 mkdir -p /opt/csye6225/webapp
 
-# Create environment file
-cat > /opt/csye6225/webapp/.env << ENVFILE
+# Use AWS CLI to get DB credentials from Secrets Manager
+if [ -x "$(command -v aws)" ]; then
+  echo "Retrieving DB credentials from AWS Secrets Manager"
+  
+  # Get the secret
+  SECRET=$(aws secretsmanager get-secret-value --secret-id ${var.environment}-db-credentials --region ${var.aws_region} --query SecretString --output text)
+  
+  # Parse JSON
+  DB_USERNAME=$(echo $SECRET | jq -r '.username')
+  DB_PASSWORD=$(echo $SECRET | jq -r '.password')
+  DB_NAME=$(echo $SECRET | jq -r '.dbname')
+  DB_HOST=$(echo $SECRET | jq -r '.host')
+  DB_PORT=$(echo $SECRET | jq -r '.port')
+  
+  # Create environment file
+  cat > /opt/csye6225/webapp/.env << ENVFILE
+DB_USERNAME=$DB_USERNAME
+DB_PASSWORD=$DB_PASSWORD
+DB_NAME=$DB_NAME
+DB_HOST=$DB_HOST
+DB_PORT=$DB_PORT
+PORT=${var.application_port}
+S3_BUCKET=${var.s3_bucket}
+NODE_ENV=dev
+ENVFILE
+else
+  echo "AWS CLI not found, using direct values"
+  
+  # Create environment file
+  cat > /opt/csye6225/webapp/.env << ENVFILE
 DB_USERNAME=${aws_db_instance.rds_instance.username}
 DB_PASSWORD=${var.db_password}
 DB_NAME=${aws_db_instance.rds_instance.db_name}
@@ -146,6 +175,7 @@ PORT=${var.application_port}
 S3_BUCKET=${var.s3_bucket}
 NODE_ENV=dev
 ENVFILE
+fi
 
 # Set permissions
 chmod 600 /opt/csye6225/webapp/.env

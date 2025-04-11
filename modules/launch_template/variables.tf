@@ -5,6 +5,7 @@ variable "security_group_id" {}
 variable "iam_instance_profile" {}
 variable "local_user_data" {}
 variable "key_name" {}
+variable "kms_key_id" {}
 
 variable "db_hostname" {
   description = "Hostname of the database"
