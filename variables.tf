@@ -78,6 +78,7 @@ variable "db_password" {
   description = "Master password for the database"
   type        = string
   sensitive   = true
+  default     = null
 }
 
 variable "key_name" {
@@ -87,5 +88,16 @@ variable "key_name" {
 
 variable "hosted_zone_id" {
   description = "The ID of the hosted zone for the subdomain"
+  type        = string
+}
+
+variable "acm_certificate_arn" {
+  description = "ARN of the ACM certificate for HTTPS (leave empty for dev environment to create one)"
+  type        = string
+  default     = ""
+}
+
+variable "domain_name" {
+  description = "Domain name for the application"
   type        = string
 }
